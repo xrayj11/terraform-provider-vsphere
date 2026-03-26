@@ -58,6 +58,17 @@ var virtualMachineLatencySensitivityAllowedValues = []string{
 	string(types.LatencySensitivitySensitivityLevelHigh),
 }
 
+var virtualMachineMigrateEncryptionAllowedValues = []string{
+	string(types.VirtualMachineConfigSpecEncryptedVMotionModesOpportunistic),
+	string(types.VirtualMachineConfigSpecEncryptedVMotionModesRequired),
+	string(types.VirtualMachineConfigSpecEncryptedVMotionModesDisabled),
+}
+var virtualMachineFtEncryptionModeAllowedValues = []string{
+	string(types.VirtualMachineConfigSpecEncryptedFtModesFtEncryptionOpportunistic),
+	string(types.VirtualMachineConfigSpecEncryptedFtModesFtEncryptionRequired),
+	string(types.VirtualMachineConfigSpecEncryptedFtModesFtEncryptionDisabled),
+}
+
 var virtualMachineHardwareVersionValidRanges = [][]int{{4, 4}, {7, 11}, {13, 15}, {17, 22}}
 
 // generateHardwareVersionDescription creates a description string from the
@@ -416,6 +427,18 @@ func schemaVirtualMachineConfigSpec() map[string]*schema.Schema {
 			},
 			Description: generateHardwareVersionDescription(),
 			Computed:    true,
+		},
+		"migrate_encryption": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Description:  "The vMotion encryption policy for this virtual machine. Can be one of opportunistic, required, disabled.",
+			ValidateFunc: validation.StringInSlice(virtualMachineMigrateEncryptionAllowedValues, false),
+		},
+		"ft_encryption_mode": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			Description:  "The fault tolerance encryption mode for this virtual machine. Can be one of ftEncryptionOpportunistic, ftEncryptionRequired, ftEncryptionDisabled.",
+			ValidateFunc: validation.StringInSlice(virtualMachineFtEncryptionModeAllowedValues, false),
 		},
 	}
 	structure.MergeSchema(s, schemaVirtualMachineResourceAllocation())
@@ -1033,6 +1056,8 @@ func expandVirtualMachineConfigSpec(d *schema.ResourceData, client *govmomi.Clie
 		LatencySensitivity:           expandLatencySensitivity(d),
 		VmProfile:                    expandVirtualMachineProfileSpec(d),
 		Version:                      virtualmachine.GetHardwareVersionID(d.Get("hardware_version").(int)),
+		MigrateEncryption:            getWithRestart(d, "migrate_encryption").(string),
+		FtEncryptionMode:             getWithRestart(d, "ft_encryption_mode").(string),
 	}
 
 	return obj, nil
@@ -1068,6 +1093,8 @@ func flattenVirtualMachineConfigInfo(d *schema.ResourceData, obj *types.VirtualM
 	_ = d.Set("change_version", obj.ChangeVersion)
 	_ = d.Set("uuid", obj.Uuid)
 	_ = d.Set("hardware_version", virtualmachine.GetHardwareVersionNumber(obj.Version))
+	_ = d.Set("migrate_encryption", obj.MigrateEncryption)
+	_ = d.Set("ft_encryption_mode", obj.FtEncryptionMode)
 
 	if err := flattenToolsConfigInfo(d, obj.Tools, client); err != nil {
 		return err

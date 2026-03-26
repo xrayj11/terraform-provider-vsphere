@@ -812,6 +812,8 @@ The options are:
 
 * `force_power_off` - (Optional) If a guest shutdown failed or times out while updating or destroying (see [`shutdown_wait_timeout`](#shutdown_wait_timeout)), force the power-off of the virtual machine. Default: `true`.
 
+* `ft_encryption_mode` - (Optional) The fault tolerance encryption mode for this virtual machine. One of `ftEncryptionDisabled`, `ftEncryptionOpportunistic`, `ftEncryptionRequired`.
+
 * `hv_mode` - (Optional) The hardware virtualization (non-nested) setting for the virtual machine. One of `hvAuto`, `hvOn`, or `hvOff`. Default: `hvAuto`.
 
 * `ide_controller_count` - (Optional) The number of IDE controllers that the virtual machine. This directly affects the number of disks you can add to the virtual machine and the maximum disk unit number. Note that lowering this value does not remove controllers. Default: `2`.
@@ -823,6 +825,8 @@ The options are:
 * `evc_mode` - (Optional) Enhanced vMotion Compatibility mode. Removing the value for this attribute disables EVC.
 
 ~> **NOTE:** On higher sensitivities, you may need to adjust the [`memory_reservation`](#memory_reservation) to the full amount of memory provisioned for the virtual machine.
+
+* `migrate_encryption` - (Optional) The vMotion encryption policy for this virtual machine. Can be one of `opportunistic`, `required`, `disabled`.
 
 * `migrate_wait_timeout` - (Optional) The amount of time, in minutes, to wait for a virtual machine migration to complete before failing. Default: `10` minutes. See the section on [virtual machine migration](#virtual-machine-migration) for more information.
 
